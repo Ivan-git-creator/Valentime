@@ -17,10 +17,21 @@
       text-align: center;
     }
 
+    #content {
+      z-index: 2;
+    }
+
     h1 {
       font-size: 3rem;
       color: #fff;
       text-shadow: 2px 2px 8px rgba(0,0,0,0.2);
+      margin-bottom: 10px;
+    }
+
+    #subtitle {
+      color: white;
+      font-size: 1.3rem;
+      opacity: 0.9;
     }
 
     .buttons {
@@ -42,30 +53,38 @@
       color: white;
     }
 
-    #yes:hover {
-      transform: scale(1.1);
-    }
-
     #no {
       background-color: #555;
       color: white;
       position: absolute;
     }
 
+    #mascot {
+      position: absolute;
+      bottom: 20px;
+      font-size: 4rem;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+
     /* Floating hearts */
     .heart {
       position: absolute;
-      color: rgba(255, 255, 255, 0.8);
-      font-size: 20px;
-      animation: floatUp 6s linear infinite;
+      color: rgba(255, 255, 255, 0.9);
+      animation: floatUp linear forwards;
+      pointer-events: none;
     }
 
     @keyframes floatUp {
-      0% {
+      from {
         transform: translateY(100vh) scale(1);
         opacity: 1;
       }
-      100% {
+      to {
         transform: translateY(-10vh) scale(1.5);
         opacity: 0;
       }
@@ -77,13 +96,16 @@
 
   <div id="content">
     <h1>Will you be my Valentine? 💕</h1>
+    <p id="subtitle">I promise snacks and hugs 🥺</p>
+
     <div class="buttons">
       <button id="yes">Yes 💖</button>
       <button id="no">No 😢</button>
     </div>
   </div>
 
-  <!-- Romantic song (replace if you want) -->
+  <div id="mascot">🐻</div>
+
   <audio id="song">
     <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
   </audio>
@@ -91,39 +113,88 @@
   <script>
     const noButton = document.getElementById("no");
     const yesButton = document.getElementById("yes");
+    const subtitle = document.getElementById("subtitle");
     const song = document.getElementById("song");
 
-    // Make NO button run away
+    /* Subtitle rotation */
+    const messages = [
+      "I promise snacks and hugs 🥺",
+      "I already picked you in my heart 💘",
+      "This button is very important 😌",
+      "Please say yes or I’ll cry (a little) 😭",
+      "Best decision of your life incoming 💕"
+    ];
+
+    let msgIndex = 0;
+    setInterval(() => {
+      subtitle.textContent = messages[msgIndex % messages.length];
+      msgIndex++;
+    }, 2500);
+
+    /* NO button behavior */
+    const noMessages = [
+      "Hey! 😠",
+      "Rude 😢",
+      "That hurt 💔",
+      "Please reconsider 🥺",
+      "You know you want to 😏"
+    ];
+
+    let noIndex = 0;
+    let yesScale = 1;
+
     noButton.addEventListener("mouseover", () => {
+      yesScale += 0.1;
+      yesButton.style.transform = `scale(${yesScale})`;
+
+      noButton.textContent = noMessages[noIndex % noMessages.length];
+      noIndex++;
+
       const x = Math.random() * (window.innerWidth - noButton.offsetWidth);
       const y = Math.random() * (window.innerHeight - noButton.offsetHeight);
       noButton.style.left = `${x}px`;
       noButton.style.top = `${y}px`;
     });
 
-    // YES button action
+    /* YES button behavior */
+    song.volume = 0;
+
     yesButton.addEventListener("click", () => {
       song.play();
+
+      let vol = 0;
+      const fade = setInterval(() => {
+        vol += 0.05;
+        song.volume = Math.min(vol, 1);
+        if (vol >= 1) clearInterval(fade);
+      }, 200);
+
+      for (let i = 0; i < 60; i++) {
+        createHeart();
+      }
+
       document.body.innerHTML = `
-        <h1>YAY!!! 💘💘💘<br>
-        You just made me the happiest person ❤️</h1>
+        <h1 style="color:white; text-align:center;">
+          YAY!!! 💘💘💘<br><br>
+          You just made me the happiest person ❤️<br><br>
+          Happy Valentine’s Day 💞
+        </h1>
       `;
     });
 
-    // Create floating hearts
+    /* Floating hearts */
     function createHeart() {
       const heart = document.createElement("div");
-      heart.classList.add("heart");
-      heart.innerHTML = "💖";
+      heart.className = "heart";
+      heart.textContent = "💖";
+
       heart.style.left = Math.random() * 100 + "vw";
       heart.style.fontSize = (20 + Math.random() * 30) + "px";
       heart.style.animationDuration = (4 + Math.random() * 4) + "s";
 
       document.body.appendChild(heart);
 
-      setTimeout(() => {
-        heart.remove();
-      }, 7000);
+      setTimeout(() => heart.remove(), 7000);
     }
 
     setInterval(createHeart, 300);
